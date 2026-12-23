@@ -1,0 +1,35 @@
+name: FPL Edge
+on:
+  workflow_dispatch:        # the "Run workflow" button
+  push:
+  schedule:
+    - cron: "0 7 * * *"     # every day at 07:00 UTC
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  TEAM_ID: "mola's 11"      # replace 0 with 
+  LEAGUE_ID: "w09duv"    # replace 0 with your league ID
+  TZ: Europe/London
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the report
+        run: |
+          python3 fpl_edge.py "$TEAM_ID" "$LEAGUE_ID"
+          mkdir site
+          cp fpl_report.html site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
